@@ -1,0 +1,56 @@
+{
+  "version": "v2.2",
+  "nombre": "MASCARILLA_ANTIGUA",
+  "condiciones": "ambiente, sin nada sobre el sensor",
+  "inicio": "2026-12-16T14:45:17",
+  "fin": null,
+  "tiempo_frame_s": 1.5,
+  "duracion_prevista_s": 28800,
+  "parte_s": 1800,
+  "partes": [
+    {
+      "parte": 1,
+      "inicio": "2026-12-16T14:45:17",
+      "duracion_s": 1800,
+      "clog": "MASCARILLA_ANTIGUA_20261216_144517_parte001.clog",
+      "calibracion_rc": 0,
+      "start_rc": 0,
+      "fin": "2026-12-16T15:15:20",
+      "clusters": 254,
+      "frames": 1148,
+      "frames_clog": 1148,
+      "duplicados_descartados": 0
+    },
+    {
+      "parte": 2,
+      "inicio": "2026-12-16T15:15:20",
+      "duracion_s": 1800,
+      "clog": "MASCARILLA_ANTIGUA_20261216_144517_parte002.clog",
+      "calibracion_rc": 0,
+      "start_rc": 0,
+      "fin": "2026-12-16T15:45:21",
+      "clusters": 241,
+      "frames": 1150,
+      "frames_clog": 1150,
+      "duplicados_descartados": 0
+    },
+    {
+      "parte": 3,
+      "inicio": "2026-12-16T15:45:21",
+      "duracion_s": 1800,
+      "clog": "MASCARILLA_ANTIGUA_20261216_144517_parte003.clog",
+      "calibracion_rc": 0,
+      "start_rc": 0,
+      "fin": "2026-12-16T16:15:24",
+      "clusters": 239,
+      "frames": 2288,
+      "frames_clog": 2288,
+      "duplicados_descartados": 239
+    }
+  ],
+  "clusters_total": 734,
+  "frames_total": 4586,
+  "duplicados_descartados": 239,
+  "errores": [],
+  "detector": "MiniPIX H10-W0314"
+}

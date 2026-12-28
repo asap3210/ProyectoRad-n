@@ -1,0 +1,116 @@
+# -*- coding: utf-8 -*-
+"""Medida larga con el MiniPIX que NO pierde datos aunque se cierre Pixet o se apague el ordenador.
+
+Qué hace
+  - Divide la medida en partes (por defecto 10 min). Cada parte se guarda en su propio .clog.
+  - Cada clúster se escribe en un CSV en el mismo instante en que se detecta (con flush y fsync),
+    así que como mucho se pierde el último segundo.
+  - Escribe un archivo .json con la hora de inicio, los ajustes y las condiciones, y lo actualiza
+    en cada parte (la hora de fin queda registrada aunque se corte).
+  - Si una parte falla, lo anota y sigue con la siguiente.
+
+Uso: dentro de Pixet, menú Scripting, abrir este archivo y ejecutarlo.
+SIN PROBAR con tu detector. Haz primero una prueba de 2 min (DURACION=120, PARTE=60).
+Si algún nombre de la API da error, el mensaje saldrá en la consola de Pixet: pásamelo y lo ajusto.
+"""
+import os, time, csv, json, datetime, traceback
+
+# ---- AJUSTA ESTO ------------------------------------------------------------
+NOMBRE      = "prueba"          # nombre de la medida (sin espacios)
+CONDICIONES = "ambiente, sin nada sobre el sensor"   # qué hay sobre el sensor: se guarda en el .json
+TIEMPO_FRAME = 1.5              # s por fotograma
+DURACION     = 3 * 3600         # s totales de la medida
+PARTE        = 600              # s por parte (cada parte = un .clog)
+CARPETA      = os.path.join(os.path.expanduser("~"), "medidas_minipix")
+# -----------------------------------------------------------------------------
+
+os.makedirs(CARPETA, exist_ok=True)
+try:
+    pixet
+    DENTRO_DE_PIXET = True
+except NameError:
+    import pypixet
+    pypixet.start()
+    pixet = pypixet.pixet
+    DENTRO_DE_PIXET = False
+import pypxproc
+
+ahora = lambda: datetime.datetime.now().isoformat(timespec="seconds")
+base = os.path.join(CARPETA, "%s_%s" % (NOMBRE, datetime.datetime.now().strftime("%Y%m%d_%H%M%S")))
+f_json, f_csv = base + ".json", base + "_clusters.csv"
+
+meta = {"nombre": NOMBRE, "condiciones": CONDICIONES, "inicio": ahora(), "fin": None,
+        "tiempo_frame_s": TIEMPO_FRAME, "duracion_prevista_s": DURACION, "parte_s": PARTE,
+        "partes": [], "clusters_total": 0, "errores": []}
+
+def guardar_meta():
+    tmp = f_json + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, f_json)          # reemplazo atómico: el .json nunca queda a medias
+
+dev = pixet.devices()[0]
+meta["detector"] = str(dev.fullName() if hasattr(dev, "fullName") else dev)
+print("Detector:", meta["detector"])
+guardar_meta()
+
+csv_f = open(f_csv, "w", newline="", encoding="utf-8")
+w = csv.writer(csv_f)
+w.writerow(["parte", "fotograma_global", "t_medida_s", "hora_pc", "x", "y", "energia",
+            "tamano_px", "altura", "redondez"])
+csv_f.flush(); os.fsync(csv_f.fileno())
+
+t0 = time.time()
+estado = {"parte": 0, "offset_frames": 0, "n": 0, "ultimo_sync": time.time()}
+
+def mensajes(error, msg):
+    print("*** msg", error, msg)
+    meta["errores"].append("%s %s %s" % (ahora(), error, msg))
+
+def nuevos(clusters, acqIndex):
+    g = estado["offset_frames"] + acqIndex
+    hora = ahora()
+    for i in range(len(clusters)):
+        c = clusters[i]
+        w.writerow([estado["parte"], g, round(g * TIEMPO_FRAME, 2), hora,
+                    round(c.x, 1), round(c.y, 1), round(c.e, 2), c.size,
+                    round(c.height, 2), round(c.roundness, 3)])
+        estado["n"] += 1
+    csv_f.flush()
+    if time.time() - estado["ultimo_sync"] > 30:   # fsync cada 30 s
+        os.fsync(csv_f.fileno()); estado["ultimo_sync"] = time.time()
+
+restante = DURACION
+try:
+    while restante > 0:
+        dur = min(PARTE, restante)
+        estado["parte"] += 1
+        clog = "%s_parte%03d.clog" % (base, estado["parte"])
+        info = {"parte": estado["parte"], "inicio": ahora(), "duracion_s": dur, "clog": os.path.basename(clog)}
+        try:
+            cl = pypxproc.Clustering(dev.asIDev())
+            cl.messageCallback = mensajes
+            cl.newClustersCallback = nuevos
+            info["calibracion_rc"] = cl.loadCalibrationFromDevice()
+            info["start_rc"] = cl.startMeasurement(TIEMPO_FRAME, dur, clog)
+            while cl.isRunning():
+                time.sleep(0.2)
+        except Exception:
+            err = traceback.format_exc()
+            print(err); meta["errores"].append(err); info["error"] = True
+        info["fin"] = ahora()
+        meta["partes"].append(info)
+        meta["clusters_total"] = estado["n"]
+        estado["offset_frames"] += int(round(dur / TIEMPO_FRAME))
+        restante -= dur
+        guardar_meta()
+        os.fsync(csv_f.fileno())
+        print("Parte %d lista | clústeres hasta ahora: %d | quedan %d s" % (estado["parte"], estado["n"], restante))
+finally:
+    meta["fin"] = ahora()
+    meta["clusters_total"] = estado["n"]
+    guardar_meta()
+    csv_f.flush(); os.fsync(csv_f.fileno()); csv_f.close()
+    print("Terminado. Carpeta:", CARPETA)
+    if not DENTRO_DE_PIXET:
+        pixet.exitPixet(); pypixet.exit()

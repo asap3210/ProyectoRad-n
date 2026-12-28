@@ -1,0 +1,16 @@
+{
+  "version": "v2.2",
+  "nombre": "prueba",
+  "condiciones": "ambiente, sin nada sobre el sensor",
+  "inicio": "2026-12-08T09:12:51",
+  "fin": null,
+  "tiempo_frame_s": 1.5,
+  "duracion_prevista_s": 10800,
+  "parte_s": 1800,
+  "partes": [],
+  "clusters_total": 0,
+  "frames_total": 0,
+  "duplicados_descartados": 0,
+  "errores": [],
+  "detector": "MiniPIX H10-W0314"
+}

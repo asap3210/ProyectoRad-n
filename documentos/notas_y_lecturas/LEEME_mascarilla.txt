@@ -1,0 +1,89 @@
+PRUEBA DE RADON CON MASCARILLA (PRIMER TEST) - 2 DE DICIEMBRE DE 2026
+=====================================================================
+
+QUE ES ESTO
+Todas las lecturas del primer test con mascarilla, juntas en un solo fichero.
+Se midio con el MiniPIX dentro de un bote cerrado con la mascarilla. NO SE SABE SI EL
+BOTE ESTABA BIEN SELLADO. Por eso es un test preliminar: si el bote cerrara bien, no
+deberian aparecer alfas de radon; si aparecen, puede haber una fuga.
+Se han unido dos medidas del programa, se han quitado los fotogramas repetidos y se
+han vuelto a numerar desde 0.
+
+DETECTOR Y AJUSTES
+- MiniPIX EDU (Timepix) H10-W0314, numero de serie 3027. Pixet Basic 1.8.3.
+- Modo Tracking, medida de energia por ToT, alto voltaje 150 V, umbral ~4,96 keV.
+- Cada fotograma: 1,5 s de exposicion; periodo real entre fotogramas 1,573 s.
+- Hora: la del reloj del PC (t_pc_s + 3600 s).
+- ETIQUETA: el .json de la medida larga (prueba_20261202_145418) dice "ambiente, sin nada
+  sobre el sensor" y viene del script v2.1: es la etiqueta por defecto del programa.
+  La prueba es de MASCARILLA. El fichero CONDICIONES.txt del zip esta vacio.
+
+FICHEROS (el .clog y el _frames.csv usan la misma numeracion de fotogramas)
+1) mascarilla_radon_20261202_todas_las_medidas.clog
+   Registro de clusters de Pixet, en texto. Formato:
+     Frame N (tiempo, 1.500000 s)       <- una linea por fotograma
+     [x, y, E] [x, y, E] ...            <- una linea por cluster
+   x e y: columna y fila del pixel (0 a 255). E: energia del pixel en keV.
+   Un fotograma sin lineas debajo no vio ninguna particula. 5.847 fotogramas.
+2) mascarilla_radon_20261202_todas_las_medidas_frames.csv (una fila por fotograma)
+   fotograma_global, tanda, medida_original, parte_original, t_pc_s, hora_pc,
+   segundos_desde_anterior (si pasa de 5 s hay un hueco), clusters, alfas_claras,
+   alfas_limite, dudosas.
+3) mascarilla_radon_20261202_todas_las_medidas_clasificacion.csv (1.274 clusters)
+   fotograma_global, tanda, hora_pc, x_media, y_media, energia_keV, pixeles, ancho_px,
+   alto_px, keV_por_pixel, fraccion_pixel_max, clase, fuente (todos "clog").
+
+TANDAS Y HUECOS
+  A: 14:48:38 a 14:53:32     189 fotogramas =   5,0 min  (medida TESTRADON01_144838)
+  B: 14:54:18 a 17:24:24   5.658 fotogramas = 148,3 min  (medida prueba_145418, partes 1-5)
+  Hueco: 14:53:32 a 14:54:18 (46 s) entre una medida y otra. Sin medida.
+  Tiempo de medida: 5.847 fotogramas = 153,3 min (2,56 h). No hay mas huecos.
+  - El .json de B dice que termino a las 16:56:11 (se cerro el script) pero Pixet siguio
+    midiendo y escribiendo en el .clog hasta las 17:24:24. Esos fotogramas (parte 5) estan
+    en el .clog y se han contado; el _clusters.csv del programa solo llega a las 16:56:07.
+  - Las partes 3 y 4 traen cada fotograma repetido (2 o 3 veces, mismos clusters); aqui
+    aparece una sola vez.
+  - La medida TESTRADON01_145330 esta vacia (arranque fallido) y no se ha usado.
+
+COMO SE CLASIFICAN LOS CLUSTERS
+Mismo criterio que en ambiente y cobre (calibrado con polonio-210 a 1 y 2 cm).
+Candidato: 4 pixeles o mas, 300 keV o mas, caja maxima 9x9 pixeles y 90 keV o mas por
+pixel. Despues: alfa_clara (fraccion_pixel_max <= 0,57 y 20 pixeles o mas), alfa_limite
+(igual con menos de 20 pixeles), dudosa (mas del 57 % de la energia en un pixel), otro
+(el resto: gammas, muones, ruido, betas).
+
+RESULTADOS (2,56 h con mascarilla; ambiente 5,57 h; cobre 3,48 h)
+                         mascarilla    ambiente     cobre     (por hora)
+  Clusters totales          499          475         447
+  1 pixel                   141          144         129
+  2-3 pixeles               132          126         114
+  4 o mas pixeles           225          205         204
+  Dudosas                   7,0          5,0         6,0
+  Alfas                     1,6          2,0         0
+
+  ALFAS: 4 alfas claras en 2,56 h (1,57 por hora, IC95 % 0,43-4,01):
+    15:31:51   57 px   9,2 MeV (aparente)  9x9   22 % en el pixel mas fuerte
+    15:35:47   57 px   9,4 MeV (aparente)  8x9   22 %
+    16:04:40   30 px   3,7 MeV              6x6   24 %
+    17:08:41   46 px   6,1 MeV              8x8   25 %
+  Con la tasa del ambiente (1,97 por hora) se esperarian unas 5,0: ver 4 es normal.
+  Frente al cobre (0 alfas en 3,48 h) la diferencia no es concluyente (p ~ 0,11).
+  No hay alfas en los primeros 37 min y las 4 aparecen despues, repartidas: no hay una
+  caida con el tiempo.
+  El resto del fondo es el mismo que en ambiente y cobre. Los clusters de 4 o mas pixeles
+  son un 10 % mas que en el ambiente (p ~ 0,07); no se ha investigado.
+  DUDOSAS: 18. 11 son manchas de 3x3 o 3x4 pixeles de 3,6-4,2 MeV, las mismas que con y sin
+  cobre; 3 son de 5 pixeles y 0,8-1,1 MeV; 3 de 6-9 pixeles y 1,2-1,8 MeV; y una de 5,8 MeV. La mas cercana a una alfa es la de las 16:06:09 (9 pixeles, 5,8 MeV, 64 % en un pixel).
+
+LECTURA
+La tasa de alfas es compatible con la del ambiente y no con la del cobre. Con estos datos
+no se puede decir que el bote este sellado, ni que la mascarilla retenga radon. Para
+distinguirlo hace falta un control: el mismo bote sin mascarilla (control positivo) y la
+misma medida con el bote cerrado y sin radon dentro, ambos de 3 h o mas.
+
+ADVERTENCIAS
+- El montaje (que habia en el bote, distancia al sensor, tipo y uso de la mascarilla)
+  no esta registrado en ningun fichero.
+- El numero de alfas es pequeno (4): una variacion de 1 o 2 cambia la tasa mucho.
+- Las energias por encima de ~5 MeV son extrapolacion de la calibracion y no son fiables.
+- Ambiente (1-dic), cobre (2-dic) y mascarilla (2-dic) son dias y montajes distintos.

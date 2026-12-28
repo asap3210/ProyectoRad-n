@@ -1,0 +1,43 @@
+{
+  "version": "v2.2",
+  "nombre": "prueba",
+  "condiciones": "ambiente, sin nada sobre el sensor",
+  "inicio": "2026-12-15T16:42:24",
+  "fin": null,
+  "tiempo_frame_s": 1.5,
+  "duracion_prevista_s": 10800,
+  "parte_s": 1800,
+  "partes": [
+    {
+      "parte": 1,
+      "inicio": "2026-12-15T16:42:24",
+      "duracion_s": 1800,
+      "clog": "prueba_20261215_164224_parte001.clog",
+      "calibracion_rc": 0,
+      "start_rc": 0,
+      "fin": "2026-12-15T17:12:25",
+      "clusters": 257,
+      "frames": 1144,
+      "frames_clog": 1144,
+      "duplicados_descartados": 0
+    },
+    {
+      "parte": 2,
+      "inicio": "2026-12-15T17:12:25",
+      "duracion_s": 1800,
+      "clog": "prueba_20261215_164224_parte002.clog",
+      "calibracion_rc": 0,
+      "start_rc": 0,
+      "fin": "2026-12-15T17:42:27",
+      "clusters": 256,
+      "frames": 2242,
+      "frames_clog": 2242,
+      "duplicados_descartados": 256
+    }
+  ],
+  "clusters_total": 513,
+  "frames_total": 3386,
+  "duplicados_descartados": 256,
+  "errores": [],
+  "detector": "MiniPIX H10-W0314"
+}

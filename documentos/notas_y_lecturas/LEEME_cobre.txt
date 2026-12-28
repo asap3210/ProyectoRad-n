@@ -1,0 +1,100 @@
+MEDIDAS DE FONDO CON PLACA DE COBRE SOBRE EL MINIPIX - 2 DE DICIEMBRE DE 2026
+==============================================================================
+
+QUE ES ESTO
+Son todas las medidas del 2-dic-2026 con una placa de cobre cubriendo el sensor,
+juntas en un solo fichero. Salen de tres medidas seguidas del mismo programa
+(la segunda y la tercera nacieron de dos reinicios del programa). Se han unido,
+se han quitado los fotogramas repetidos y se han vuelto a numerar desde 0.
+El objetivo es ver si, con el cobre delante, desaparecen las alfas del ambiente
+(el cobre de 10-20 micras frena cualquier alfa del radon y no frena gammas, betas
+ni muones).
+
+DETECTOR Y AJUSTES
+- MiniPIX EDU (Timepix) H10-W0314, numero de serie 3027. Pixet Basic 1.8.3.
+- Modo Tracking, medida de energia por ToT, alto voltaje 150 V,
+  umbral aproximado 4,96 keV.
+- Cada fotograma: 1,5 s de exposicion. El periodo real entre fotogramas es
+  de 1,573 s (4,6 % de tiempo muerto).
+- Condiciones: placa de cobre cubriendo el sensor. (Los .json originales todavia
+  dicen "ambiente, sin nada sobre el sensor": es una etiqueta del programa que no
+  se cambio. Es un error de etiqueta, no de la medida.)
+- Hora: la del reloj del PC (t_pc_s + 3600 s).
+
+FICHEROS (el .clog y el _frames.csv usan la misma numeracion de fotogramas)
+1) cobre_20261202_todas_las_medidas.clog
+   Registro de clusters de Pixet, en texto. Un cluster es la mancha de pixeles
+   que enciende una particula. Formato:
+     Frame N (tiempo, 1.500000 s)       <- una linea por fotograma
+     [x, y, E] [x, y, E] ...            <- una linea por cluster dentro de ese fotograma
+   x e y son la columna y la fila del pixel (0 a 255). E es la energia de
+   ese pixel en keV. Si un fotograma no tiene lineas debajo, no vio ninguna
+   particula. "tiempo" son segundos del reloj del PC (ver arriba).
+   Se abre con cualquier editor de texto. No lleva el fichero .idx de Pixet.
+   Tiene 7.166 fotogramas. NO incluye los 21 min del hueco descrito abajo.
+
+2) cobre_20261202_todas_las_medidas_frames.csv  (7.166 filas, una por fotograma)
+   fotograma_global, tanda (A/B/C), medida_original, parte_original,
+   t_pc_s, hora_pc, segundos_desde_anterior (si pasa de 5 s es un hueco sin
+   fotogramas guardados), clusters, alfas_claras, alfas_limite, dudosas.
+
+3) cobre_20261202_todas_las_medidas_clasificacion.csv  (todos los clusters, 1.558)
+   fotograma_global, tanda, hora_pc, x_media, y_media,
+   energia_keV (suma de todos los pixeles), pixeles, ancho_px, alto_px,
+   keV_por_pixel, fraccion_pixel_max (parte de la energia que esta en el pixel
+   mas fuerte), clase y fuente.
+   fuente = clog: el cluster viene del .clog (1.410 clusters).
+   fuente = clusters.csv: el cluster viene del resumen que guarda el programa
+   (148 clusters del hueco). De esos no hay pixeles sueltos: fotograma_global,
+   ancho_px y alto_px van vacios, y la clase se ha decidido sin la caja de 9x9.
+
+MEDIDAS, TANDAS Y HUECOS
+  A: 09:26:23 a 11:54:25   5.624 fotogramas = 147,4 min  (medida original 092623, partes 1-5)
+  B: 11:55:23 a 11:58:38     125 fotogramas =   3,3 min  (medida original 115523)
+  C: 11:58:39 a 12:58:41   1.417 fotogramas =  37,1 min en el .clog (medida original 115833)
+  Hueco 1 (11:54:25 a 11:55:23, 58 s): parada y reinicio del programa. Sin medida.
+  Hueco 2 (12:28:40 a 12:51:05, 22 min): el programa SI midio de 12:28:43 a 12:49:53,
+    pero la parte 2 de la medida C no guardo esos fotogramas en el .clog (lo que
+    hay de la parte 2 empieza a las 12:51:05 y llega hasta las 12:58:41). Se han recuperado 148 clusters de ese tramo
+    del fichero _clusters.csv del programa y se cuentan en el tiempo (21,2 min).
+  Tiempo de medida: 7.166 fotogramas = 187,9 min + 21,2 min del hueco 2
+  = 209,1 min (3,48 h).
+  Los .clog originales traen cada fotograma repetido dos veces desde las 11:26
+  (misma hora y mismos clusters); aqui cada uno aparece una sola vez.
+
+COMO SE CLASIFICAN LOS CLUSTERS
+Es el mismo criterio que en las medidas de ambiente, calibrado con una fuente de
+polonio-210 (alfas de 5,3 MeV) a 1 y 2 cm. Una alfa deja una mancha compacta con
+mucha energia repartida entre varios pixeles. Un cluster es candidato si cumple:
+al menos 4 pixeles, energia total de 300 keV o mas, caja de 9x9 pixeles como maximo
+y 90 keV o mas por pixel. Despues:
+  alfa_clara   candidato, fraccion_pixel_max <= 0,57 y 20 pixeles o mas.
+  alfa_limite  igual pero con menos de 20 pixeles.
+  dudosa       candidato con mas del 57 % de la energia en un solo pixel.
+  otro         el resto: puntos de 1-3 pixeles (gammas, muones, ruido) y trazas
+               alargadas (betas).
+
+RESULTADOS (3,48 h con cobre, frente a 5,57 h de ambiente)
+  Clusters totales:   1.558 -> 447 por hora   (ambiente: 475 por hora)
+  Alfas (claras + limite):  0  ->  0 por hora. Cota superior al 95 %: 0,86 por hora.
+      Con la tasa del ambiente (1,97 por hora) se esperarian unas 6,9 alfas. Probabilidad
+      de ver 0 si el cobre no hiciera nada: 0,10 %.
+  Dudosas:            21 -> 6,0 por hora (ambiente: 5,0 por hora). 17 de las 21 son manchas
+      de 3x3 o 3x4 pixeles con 3,4-4,5 MeV; 3 son de 5 pixeles y 0,5-1,0 MeV; y una (12:58:15)
+      es de 12 pixeles y 5,4 MeV con el 66 % de la energia en un pixel (la mas cercana a una alfa).
+      La tasa no cambia con el cobre.
+  Clusters de 4 o mas pixeles: 204 por hora, igual que en el ambiente (205).
+  Clusters de 1 pixel y de 2-3 pixeles: 9-10 % menos que en el ambiente (129 frente a 144
+      y 114 frente a 126 por hora). Puede ser por el cobre o por el azar/la sala; no se ha
+      mirado mas.
+
+ADVERTENCIAS
+- Que con cobre no salgan alfas apoya que las del ambiente venian del aire, pero no
+  prueba por si solo que el criterio sea perfecto: solo dice que con la placa no queda
+  nada que lo parezca.
+- Las 21 dudosas siguen ahi con cobre, asi que no son alfas del aire. Se desconoce que son.
+- Los 148 clusters del hueco 2 no se han podido mirar pixel a pixel. En ellos no hay
+  ninguna alfa; el unico candidato (12:46:10, 9 pixeles, 4,3 MeV, 87 % en un pixel) es
+  una dudosa como las demas.
+- La medida de ambiente y la de cobre son de dias distintos (1 y 2 de dic.): cambios del
+  radon de la sala entre un dia y otro no estan controlados.
